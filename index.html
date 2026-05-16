@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>短视频作业点评</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <div class="panel input-panel">
+          <header class="section-header">
+            <p>运营作业质检</p>
+            <h1>短视频点评生成器</h1>
+          </header>
+
+          <section class="config-box">
+            <div class="form-grid">
+              <label>
+                API 地址
+                <input id="apiBaseUrl" type="text" placeholder="例如：https://api.xxx.com/v1" />
+              </label>
+              <label>
+                API Key / 密码
+                <input id="apiSecret" type="password" placeholder="输入你的密钥或密码" autocomplete="off" />
+              </label>
+            </div>
+            <div class="config-actions">
+              <button id="saveConfigBtn" type="button">保存并获取模型</button>
+              <button id="testModelBtn" type="button">测试连接</button>
+              <span id="configStatus">还未测试</span>
+            </div>
+            <div class="form-grid">
+              <label>
+                模型列表
+                <select id="modelSelect">
+                  <option value="">请先获取模型</option>
+                </select>
+              </label>
+              <label>
+                自定义模型名
+                <input id="customModel" type="text" placeholder="模型列表没有时可手动输入" />
+              </label>
+            </div>
+          </section>
+
+          <label class="upload-box" for="videoInput">
+            <input id="videoInput" type="file" accept="video/*" />
+            <span class="upload-icon">↑</span>
+            <strong>上传学生视频</strong>
+            <small>上传后自动读取时长、比例、清晰度，并截取关键帧给模型判断画面、Hook 和语言。</small>
+          </label>
+
+          <video id="videoPreview" class="video-preview" controls muted playsinline></video>
+
+          <div class="form-grid">
+            <label>
+              学生称呼
+              <input id="studentName" type="text" placeholder="例如：王小明" />
+            </label>
+            <label>
+              选题大类
+              <select id="topicCategory">
+                <option value="影视剧 CP">影视剧 CP</option>
+                <option value="美手美甲">美手美甲</option>
+                <option value="其他">其他</option>
+                <option value="custom">自定义输入</option>
+              </select>
+            </label>
+            <label id="customTopicWrap" class="hidden">
+              自定义选题大类
+              <input id="customTopicCategory" type="text" placeholder="例如：宠物剧情号" />
+            </label>
+          </div>
+
+          <div class="topic-doc">
+            <label>
+              飞书选题文档链接
+              <input id="feishuUrl" type="text" placeholder="粘贴飞书文档公开链接" />
+            </label>
+            <button id="fetchDocBtn" type="button">解析选题文档</button>
+          </div>
+          <label>
+            选题文档内容
+            <textarea id="topicDocText" rows="5" placeholder="如果飞书文档需要登录，解析不到内容，可以把选题文档内容直接粘贴到这里。"></textarea>
+          </label>
+
+          <section class="criteria-panel">
+            <div class="criteria-head">
+              <h2>自动识别项目</h2>
+              <button id="addCriterionBtn" type="button">添加选项</button>
+            </div>
+            <div id="criteriaList" class="criteria-list"></div>
+            <p class="hint">“正确状态”用来告诉模型：这个项目应该出现，还是不应该出现，避免把标准说反。</p>
+          </section>
+
+          <label>
+            生成风格要求
+            <textarea id="styleGuide" rows="4" placeholder="例如：语气更像语音点评，少用书面语；问题说得直接一点，但结尾要鼓励。"></textarea>
+          </label>
+
+          <label>
+            你额外观察到的问题
+            <textarea id="notes" rows="4" placeholder="可选。例如：字幕有点小、画面有黑边、节奏中间变慢等"></textarea>
+          </label>
+
+          <button id="analyzeBtn" class="primary-btn" type="button">自动识别并生成点评</button>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="metrics">
+            <div>
+              <span>时长</span>
+              <strong id="durationValue">-</strong>
+            </div>
+            <div>
+              <span>比例</span>
+              <strong id="ratioValue">-</strong>
+            </div>
+            <div>
+              <span>清晰度</span>
+              <strong id="qualityValue">-</strong>
+            </div>
+          </div>
+
+          <div class="frames" id="frames"></div>
+
+          <section class="feedback-box">
+            <div class="feedback-head">
+              <h2>生成结果</h2>
+              <div class="feedback-actions">
+                <button id="copyBtn" type="button">复制文本</button>
+                <button id="copyHtmlBtn" type="button">复制 HTML</button>
+              </div>
+            </div>
+            <p id="feedbackText">先保存 API 配置并测试连接，再上传视频生成点评。</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="criterionTemplate">
+      <div class="criterion-row">
+        <input class="criterion-name" type="text" />
+        <select class="criterion-expected">
+          <option value="present">正确状态：应该出现 / 存在</option>
+          <option value="absent">正确状态：不应该出现 / 不存在</option>
+        </select>
+        <button class="remove-criterion" type="button">删除</button>
+      </div>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
